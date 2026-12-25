@@ -1,0 +1,5 @@
+Plaintext
+User-agent: *
+Allow: /
+
+Sitemap: https://wjdtkddnrdua-arch.github.io/pack-cracker/sitemap.xml
