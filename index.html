@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>팩크래커 (PACK CRACKER) | TCG 가챠 초대코드 &amp; 환원율 시뮬레이터</title>
   <meta name="description" content="포켓몬·원피스 오리파 신규 유입 초대코드, 클로브 쿠폰 모음, 구좌·환원율 보는 법과 가상 뽑기 확률 계산기를 제공합니다." />
   <meta name="robots" content="index, follow" />
@@ -169,6 +169,8 @@
     }
     .card h2 { margin: 0 0 8px; font-size: 1.15rem; }
     .card h3 { margin: 20px 0 8px; font-size: 1rem; color: var(--accent); }
+    .card p { margin: 0 0 10px; font-size: 0.93rem; }
+    .card p:last-child { margin-bottom: 0; }
     .muted { color: var(--muted); }
     ul, ol { margin: 6px 0 12px; padding-left: 20px; font-size: 0.92rem; }
     li { margin-bottom: 7px; }
@@ -180,10 +182,28 @@
       border-left: 3px solid var(--accent);
       font-size: 0.9rem;
     }
-    .table-wrap { overflow-x: auto; margin: 10px 0 14px; }
-    .guide-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    .guide-table th, .guide-table td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
-    .guide-table th { background: var(--surface-2); color: var(--accent); }
+
+    .calc-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .calc-out {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .calc-out div {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .calc-out span { display: block; color: var(--muted); font-size: 0.76rem; }
+    .calc-out strong { color: var(--accent); font-size: 0.95rem; }
 
     .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .name-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -223,11 +243,7 @@
       padding: 18px 20px;
     }
     .coupon-meta { margin: 4px 0 12px; color: var(--muted); font-size: 0.88rem; }
-    .coupon-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .coupon-chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .coupon-chip {
       display: inline-flex;
       align-items: center;
@@ -327,6 +343,8 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .btn-sub:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-accent {
@@ -338,6 +356,8 @@
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .draw-btn {
       background: var(--surface);
@@ -401,38 +421,64 @@
     .stage-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 9, 13, 0.9);
+      background: rgba(6, 9, 13, 0.92);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
       z-index: 100;
     }
     .stage-card {
       width: 100%;
       max-width: 760px;
+      max-height: calc(100dvh - 24px);
+      display: flex;
+      flex-direction: column;
       background: #141922;
       border: 1px solid #334155;
       border-radius: 20px;
-      padding: 20px;
+      padding: 16px;
+      overflow: hidden;
     }
     .stage-head {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+      flex-shrink: 0;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      margin-bottom: 12px;
     }
+    .stage-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      align-items: center;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .stage-actions::-webkit-scrollbar { display: none; }
+    .stage-actions .btn-sub,
+    .stage-actions .btn-accent {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+
     .deck-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
       gap: 10px;
       perspective: 900px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 4px 2px 6px;
     }
     .flip-card {
-      height: 170px;
+      height: 166px;
       cursor: pointer;
       position: relative;
       transform-style: preserve-3d;
@@ -456,7 +502,7 @@
       background: linear-gradient(155deg, #273042 0%, #111620 100%);
       color: #cbd5e1;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     .flip-front {
       transform: rotateY(180deg);
@@ -467,19 +513,22 @@
     .flip-front.tier-3 { border-color: var(--tier3); background: linear-gradient(160deg, #0c4a6e, #111827); }
     .flip-front.tier-4 { border-color: var(--tier4); background: linear-gradient(160deg, #064e3b, #111827); }
     .flip-front.tier-0 { border-color: #475569; color: var(--muted); }
-    .flip-tier { font-size: 1.15rem; font-weight: 900; }
-    .flip-sub { font-size: 0.75rem; margin-top: 4px; opacity: 0.9; }
+    .flip-tier { font-size: 1.12rem; font-weight: 900; }
+    .flip-sub { font-size: 0.74rem; margin-top: 4px; opacity: 0.9; }
 
     .summary-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
+      padding: 18px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
     }
     .summary-title { margin: 0 0 4px; font-size: 1.2rem; color: var(--accent); }
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 10px;
       margin-top: 14px;
     }
@@ -501,7 +550,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 22px;
+      bottom: calc(22px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
       background: #1e293b;
       color: var(--text);
@@ -516,6 +565,17 @@
       z-index: 120;
     }
     .toast.show { opacity: 1; }
+
+    @media (max-width: 600px) {
+      body { padding: 16px 12px calc(72px + env(safe-area-inset-bottom)); }
+      .stage-card { padding: 12px; border-radius: 16px; }
+      .deck-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .flip-card { height: 116px; }
+      .flip-tier { font-size: 0.98rem; }
+    }
   </style>
 </head>
 <body>
@@ -653,67 +713,55 @@
     <section id="sec-guide" class="hidden">
       <div class="grid">
         <article class="card">
-          <h2>구좌·환원율 10초 체크</h2>
-          <p class="muted">오리파 페이지를 볼 때는 배너 문구보다 아래 4가지를 먼저 계산해 보세요.</p>
+          <h2>1. 구좌(총 수량) 보는 법: “분모가 클수록 멀어진다”</h2>
+          <p>구좌는 한 판(한 상품)에 들어 있는 전체 팩의 개수입니다.</p>
+          <ul>
+            <li><strong>소형 구좌 (100~500구 이하):</strong> 박스 뽑기나 소규모 싱글 오리파에서 주로 보입니다. 회전이 빠르고 남아 있는 상위상 비율을 계산하기 쉽지만, 보통 1회 단가가 높은 편입니다.</li>
+            <li><strong>중형 구좌 (1,000~10,000구):</strong> 신생 사이트나 일반 저가형 라인에서 볼 수 있는 수준입니다. 일정 횟수마다 보너스팩을 주는 구조라면 잔여 수량을 보며 계산해 볼 여지가 있습니다.</li>
+            <li><strong>초대형 구좌 (10만~100만 구좌):</strong> 저가형(100원~1,000원) 미끼 상품에서 흔합니다. 가격은 싸 보여도 1등 확률이 극단적으로 낮아지므로 ‘본전 이상’을 기대하기보다 가벼운 재미용으로만 보는 것이 맞습니다.</li>
+          </ul>
+          <div class="callout">
+            <strong>실전 체크:</strong> 총 구좌 수만 보지 말고 현재 잔여 구좌 대비 상위상(A·S·1등)이 몇 장 남았는지를 함께 확인해야 합니다.
+          </div>
 
+          <h3>2. 환원율 보는 법: “평균의 함정을 피하자”</h3>
+          <p>사이트에 적힌 ‘환원율 90%’, ‘총 환원율 100% 이상’은 내가 매번 쓸 때마다 그만큼 돌려준다는 뜻이 아닙니다.</p>
+          <ul>
+            <li><strong>전체 평균의 함정:</strong> 1등(고액 카드)의 높은 시세까지 모두 합쳐서 전체 구좌 수로 나눈 값인 경우가 많습니다. 상위 1~2장을 못 뽑으면 실제 체감 환원율은 훨씬 낮아집니다.</li>
+            <li><strong>포인트 환원 vs 실거래가:</strong> 사이트가 책정한 ‘환원 포인트’가 실제 중고 시세보다 높게 잡혀 있을 수 있고, 반대로 배송을 받아 현금화하려 하면 수수료·감가가 생깁니다.</li>
+            <li><strong>보장(최소 보장)의 의미:</strong> ‘최소 500p 보장’ 같은 문구는 1,000p를 써서 500p를 돌려받을 수 있다(회당 -500p 손실)는 뜻이지 확정 이득이 아닙니다.</li>
+          </ul>
+
+          <h3>3. 들어가기 전 10초 계산 공식</h3>
+          <p class="muted">복잡한 계산 없이 아래 항목만 확인해도 큰 손실을 피할 수 있습니다.</p>
           <ol>
-            <li><strong>총판 매출(총구좌 × 1회 가격):</strong> 판 전체가 매진될 때 들어오는 금액 규모입니다.</li>
-            <li><strong>하한선(최하위상 포인트 환원):</strong> 꽝/하위상을 포인트로 되돌릴 때 1회당 얼마가 남는지(실질 손실폭) 봅니다.</li>
-            <li><strong>상위상 편중도:</strong> 1등상 1개에 전체 기대값이 몰려 있는지, 2~4등상 두께가 받쳐주는지 확인합니다.</li>
-            <li><strong>보너스팩·배송 조건:</strong> 포인트 전환 불가 여부, 묶음배송 기준, 실물 수령 시 수수료·배송비를 체크합니다.</li>
+            <li><strong>총판 매출 확인:</strong> 총 구좌 수 × 1회 가격으로 한 판의 전체 규모를 먼저 계산합니다.</li>
+            <li><strong>하한선 확인:</strong> 꽝(최하위상)이나 보너스팩을 뽑았을 때 포인트로 되돌릴 수 있는지, 최소 얼마로 잡히는지 확인합니다.
+              <br /><span class="muted">예: 1,000p를 썼는데 최하위상이 100p로 환원된다면, 연타할 때 체감 소모 속도가 매우 빠릅니다.</span>
+            </li>
+            <li><strong>보너스팩 규정 확인:</strong> 일정 횟수마다 주는 보너스팩이 포인트 전환 불가인지, 실물 배송비 조건이 있는지 미리 체크하세요.</li>
           </ol>
 
-          <div class="table-wrap">
-            <table class="guide-table">
-              <thead>
-                <tr><th>항목</th><th>확인 포인트</th><th>주의 신호</th></tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>총구좌 / 잔여</strong></td><td>전체 구좌 대비 남은 수량</td><td>상위상이 이미 빠졌는데 잔여만 남은 상태</td></tr>
-                <tr><td><strong>환원율</strong></td><td>포인트 되돌리기 기준 체감 비율</td><td>표기 환원율이 높아도 고가 1등상 1개 의존</td></tr>
-                <tr><td><strong>회당 손실</strong></td><td>(1회 가격 − 최하위 환원가)</td><td>연타 시 예산이 빠르게 녹는 구조</td></tr>
-                <tr><td><strong>실물 전환</strong></td><td>배송 신청 기한·수수료</td><td>소액 카드 여러 장의 배송비 역전</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>1. 1~100구좌 한 판 예시 (1구좌 = 1,000pt 기준)</h3>
-          <ul>
-            <li><strong>총 매출 가정:</strong> 100구좌 × 1,000pt = <strong>100,000pt</strong></li>
-            <li><strong>표기 환원율 80% 예시:</strong> 전체 경품 책정가 합계가 약 <strong>80,000pt</strong> 수준이라는 뜻입니다.
-              <ul>
-                <li><strong>1등(1구좌):</strong> 35,000pt급 카드</li>
-                <li><strong>2등(2구좌):</strong> 각 10,000pt급 카드 (합 20,000pt)</li>
-                <li><strong>3등(7구좌):</strong> 각 2,000pt급 (합 14,000pt)</li>
-                <li><strong>하위/꽝(90구좌):</strong> 평균 120pt급 (합 10,800pt)</li>
-              </ul>
-            </li>
-            <li><strong>핵심:</strong> 1~3등은 100구좌 중 <strong>10구좌(10%)</strong>뿐이고, 나머지 90구좌는 대부분 원금 이하(마이너스)로 돌아옵니다.</li>
-          </ul>
-
-          <h3>2. 구간별로 나눠서 보는 법</h3>
-          <div class="table-wrap">
-            <table class="guide-table">
-              <thead>
-                <tr><th>구간 (100구좌 기준)</th><th>특징</th><th>볼 때 체크할 것</th></tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>1~10구좌 (상위권)</strong></td><td>1등·PSA10·박스 등 체감 당첨 구간</td><td>남은 수량에 아직 들어있는지(이미 빠졌는지)</td></tr>
-                <tr><td><strong>11~30구좌 (중위권)</strong></td><td>준수한 카드·부분 회수 구간</td><td>전환 포인트가 얼마나 남는지</td></tr>
-                <tr><td><strong>31~100구좌 (하위·꽝)</strong></td><td>대부분 소액 포인트·일반 카드</td><td>1구좌당 회수율이 극단적으로 낮은지</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>3. 환원율 숫자만 보고 착각하기 쉬운 포인트</h3>
-          <ul>
-            <li><strong>100% 환원율이라고 해도 ‘본전 보장’이 아님:</strong> 전체 풀 평균일 뿐, 10구좌만 뽑으면 1등이 안 나왔을 때 체감 회수율은 <strong>30~60%대</strong>일 수 있습니다.</li>
-            <li><strong>잔여 구좌가 줄어들 때의 함정:</strong> 100구좌 중 1등이 초반에 빠지고 30구좌만 남았다면, 남은 판의 실질 기대값은 처음 표기된 환원율보다 훨씬 낮아집니다.</li>
-            <li><strong>구좌 단가가 낮을수록(예: 100~300pt) 회전이 빠름:</strong> 소액이라도 횟수가 늘어나면 하위 구간 비중을 더 빨리 체감하게 됩니다.</li>
-          </ul>
-
-          <div class="callout">
-            <strong>실전 팁:</strong> <strong>확률 계산기</strong> 탭에서 총구좌와 1~4등상·꽝 수량을 넣고 가상 뽑기를 돌려보면, “체감 당첨률”과 “꽝 연속 구간”을 감으로 잡기보다 숫자로 먼저 확인할 수 있습니다.
+          <div class="calc-box">
+            <div class="calc-grid">
+              <div class="calc-field">
+                <label for="cTotal">총 구좌 수</label>
+                <input id="cTotal" type="number" min="1" value="100" />
+              </div>
+              <div class="calc-field">
+                <label for="cPrice">1회 가격 (pt/원)</label>
+                <input id="cPrice" type="number" min="0" value="1000" />
+              </div>
+              <div class="calc-field">
+                <label for="cFloor">최하위 환원 (pt/원)</label>
+                <input id="cFloor" type="number" min="0" value="100" />
+              </div>
+            </div>
+            <div class="calc-out">
+              <div><span>총판 매출 규모</span><strong id="oSales">-</strong></div>
+              <div><span>최하위 당첨 시 회당 손실</span><strong id="oLoss">-</strong></div>
+              <div><span>하한선 기준 회수율</span><strong id="oRatio">-</strong></div>
+            </div>
           </div>
         </article>
       </div>
@@ -723,10 +771,10 @@
   <div id="stageModal" class="stage-backdrop hidden" role="dialog" aria-modal="true" aria-label="가챠 카드 연출">
     <div class="stage-card">
       <div class="stage-head">
-        <div id="pageInfo" class="muted" style="font-size:0.88rem;font-weight:700;">1 / 1 페이지</div>
-        <div class="btn-row" style="margin-top:0;">
+        <div id="pageInfo" class="muted" style="font-size:0.86rem;font-weight:700;">1 / 1 페이지</div>
+        <div class="stage-actions">
           <button id="prevPageBtn" class="btn-sub" type="button">&lt;-</button>
-          <button id="flipPageBtn" class="btn-accent" type="button">이번 10장 모두 뒤집기</button>
+          <button id="flipPageBtn" class="btn-accent" type="button">이번 10장 뒤집기</button>
           <button id="nextPageBtn" class="btn-sub" type="button">-&gt;</button>
           <button id="nextActionBtn" class="btn-accent" type="button">다음</button>
           <button id="skipStageBtn" class="btn-sub" type="button">스킵</button>
@@ -752,33 +800,27 @@
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const INVITE_SITES = [
-        { name: "리팩", region: "kr", pick: true, code: "4B5A2T6J", benefit: "5,000p", note: "신규 유입 혜택 · 출책·룰렛 이벤트 활용도 높음." },
-        { name: "힛박스", region: "kr", pick: true, code: "8JN5GFF5", benefit: "3,000p", note: "신규 유입 혜택 · 공용/샵 포인트 구분 확인." },
-        { name: "파빌리온 TCG", region: "kr", pick: true, code: "H4CRD7GG", benefit: "1,500p", note: "신규 유입 혜택 · 저가형·박스 라인 비교용." },
-        { name: "클로브(Clove)", region: "jp", pick: true, code: "UH1WomJ", benefit: "500p + 첫 충전 90% 할인", note: "신규 유입 초대코드 · 연출·라인업 대표주자." },
-        { name: "플립원(Flipone)", region: "jp", pick: true, code: "4QWJSHAK", benefit: "1,000p + 특별 뽑기 1회", note: "신규 유입 혜택 · 신규 혜택 확인 후 소액 테스트용." }
+        { name: "리팩", region: "kr", pick: true, code: "4B5A2T6J", benefit: "5,000p", note: "출책·룰렛 이벤트 활용도 높음. 저가형은 구좌 수와 확률 확인 필수." },
+        { name: "힛박스", region: "kr", pick: true, code: "8JN5GFF5", benefit: "3,000p", note: "공용/샵 포인트 구분 확인. 출석 및 룰렛 포인트 모으기 무난." },
+        { name: "파빌리온 TCG", region: "kr", pick: true, code: "H4CRD7GG", benefit: "1,500p", note: "저가형·박스 라인 구성 비교용. 이벤트 조건은 수시 변동 가능." },
+        { name: "카사(CASA)", region: "kr", pick: false, code: "VZSK47", benefit: "3,000p + 채널 추가 혜택", note: "초기 포인트로 저가 라인 분위기 파악용." },
+        { name: "리벨", region: "kr", pick: false, code: "9474YKK6", benefit: "2,500p", note: "라인업이 많지 않아 소액 체험 위주." },
+        { name: "오리파코리아", region: "kr", pick: false, code: "K2LG5X", benefit: "1,000p", note: "저가형·이벤트 시간대 확인 후 참여." },
+        { name: "플롭", region: "kr", pick: false, code: "NAUMYDZA", benefit: "2,000p", note: "출석 이벤트 기간 체크 후 저가 라인 확인." },
+        { name: "tagteam", region: "kr", pick: false, code: "8G3SQG", benefit: "3,000p", note: "저가·프리미엄 라인 소수 구성." },
+        { name: "카도", region: "kr", pick: false, code: "HD6DWAUC", benefit: "2,500p", note: "저가형 위주 구성." },
+        { name: "카드폽키", region: "kr", pick: false, code: "N97HKB", benefit: "가입 코드 적용", note: "무료 뽑기·등급별 구성 확인용." },
+        { name: "클로브(Clove)", region: "jp", pick: true, code: "UH1WomJ", benefit: "500p + 첫 충전 90% 할인", note: "연출·라인업 대표주자. 본인인증 및 탈퇴 정책 확인 필요." },
+        { name: "플립원(Flipone)", region: "jp", pick: true, code: "4QWJSHAK", benefit: "1,000p + 특별 뽑기 1회", note: "신규 혜택 구성 확인 후 무과금/소액 테스트용." },
+        { name: "피켓(Picket.jp)", region: "jp", pick: false, code: "59Z8U", benefit: "1,000p", note: "출석·선착순 이벤트 위주 가벼운 체험." },
+        { name: "JTCC", region: "jp", pick: false, code: "D0aeINA", benefit: "가입 코드 적용", note: "충전 전 무료·이벤트 조건 먼저 확인 권장." }
       ];
 
       const CLOVE_COUPONS = [
-        {
-          id: "c1",
-          title: "(1) 50% 할인 쿠폰",
-          badge: "50% 할인",
-          codes: ["pokecasouba01"]
-        },
-        {
-          id: "c2",
-          title: "(2) 1,000p 20% 할인 쿠폰",
-          badge: "800엔 → 약 6,480원대",
-          codes: ["CQYL", "UJKH", "EBMK", "TLIY", "YAYH", "MTWQ", "UCNY", "LAAN", "ILDY", "SLVZ"]
-        },
-        {
-          id: "c3",
-          title: "(3) 20% 추가 충전 쿠폰",
-          badge: "+20% 증량",
-          codes: ["takonasubi", "torolive", "SOVICH", "KUZUROKULIVE", "ROKUMENSTATION", "YSRT", "GTFX", "QDGG"]
-        }
-         ];
+        { id: "c1", title: "(1) 50% 할인 쿠폰", badge: "50% 할인", codes: ["pokecasouba01"] },
+        { id: "c2", title: "(2) 1,000p 20% 할인 쿠폰", badge: "800엔 → 약 6,480원대", codes: ["CQYL", "UJKH", "EBMK", "TLIY", "YAYH", "MTWQ", "UCNY", "LAAN", "ILDY", "SLVZ"] },
+        { id: "c3", title: "(3) 20% 추가 충전 쿠폰", badge: "+20% 증량", codes: ["takonasubi", "torolive", "SOVICH", "KUZUROKULIVE", "ROKUMENSTATION", "YSRT", "GTFX", "QDGG"] }
+      ];
 
       const TIER_TEXT = {
         1: { title: "1등상", sub: "HIT!", cls: "tier-1" },
@@ -919,10 +961,11 @@
 
         const filteredCoupons = showCoupons
           ? CLOVE_COUPONS.map((group) => {
+              const badgeText = (group.badge || "").toLowerCase();
               const matchedCodes = q
-                ? group.codes.filter((c) => c.toLowerCase().includes(q) || group.title.toLowerCase().includes(q) || group.desc.toLowerCase().includes(q))
+                ? group.codes.filter((c) => c.toLowerCase().includes(q) || group.title.toLowerCase().includes(q) || badgeText.includes(q))
                 : group.codes;
-              const groupHit = !q || group.title.toLowerCase().includes(q) || group.desc.toLowerCase().includes(q);
+              const groupHit = !q || group.title.toLowerCase().includes(q) || badgeText.includes(q);
               if (!groupHit && matchedCodes.length === 0) return null;
               return { ...group, codes: matchedCodes.length ? matchedCodes : group.codes };
             }).filter(Boolean)
@@ -959,7 +1002,6 @@
                       <div class="name-wrap"><h3 style="margin:0;color:var(--text);">${g.title}</h3><span class="pill coupon">${g.badge}</span></div>
                       <button class="copy-btn" data-code="${g.codes.join(", ")}" type="button">그룹 전체 복사</button>
                     </div>
-                    
                     <div class="coupon-chips">
                       ${g.codes.map((c) => `
                         <span class="coupon-chip">
@@ -971,11 +1013,7 @@
                   </div>
                 `).join("")}
               </div>
-              ${showCloveFooter ? `
-                <div class="coupon-foot-note">
-                  ※ 만료되거나 추가된 코드는 확인 후 반영하겠습니다.
-                </div>
-              ` : ""}
+              ${showCloveFooter ? `<div class="coupon-foot-note">※ 만료되거나 추가된 코드는 확인 후 반영하겠습니다.</div>` : ""}
             </article>
           `
           : "";
@@ -989,6 +1027,20 @@
             showToast("코드 복사됨");
           });
         });
+      }
+
+      function updateCalc() {
+        const total = Math.max(0, Number(document.getElementById("cTotal").value) || 0);
+        const price = Math.max(0, Number(document.getElementById("cPrice").value) || 0);
+        const floor = Math.max(0, Number(document.getElementById("cFloor").value) || 0);
+
+        const sales = total * price;
+        const loss = floor - price;
+        const ratio = price > 0 ? ((floor / price) * 100).toFixed(1) + "%" : "-";
+
+        document.getElementById("oSales").textContent = sales.toLocaleString("ko-KR");
+        document.getElementById("oLoss").textContent = (loss >= 0 ? "+" : "") + loss.toLocaleString("ko-KR");
+        document.getElementById("oRatio").textContent = ratio;
       }
 
       function getProbState() {
@@ -1073,7 +1125,9 @@
       function renderDeckPage() {
         summaryMode = false;
         document.getElementById("stageSummary").classList.add("hidden");
-        document.getElementById("deckGrid").classList.remove("hidden");
+        const grid = document.getElementById("deckGrid");
+        grid.classList.remove("hidden");
+        grid.scrollTop = 0;
 
         const totalPages = Math.max(1, Math.ceil(allRolls.length / PAGE_SIZE));
         currentPage = Math.max(0, Math.min(totalPages - 1, currentPage));
@@ -1081,17 +1135,16 @@
         const slice = allRolls.slice(start, start + PAGE_SIZE);
 
         document.getElementById("pageInfo").textContent =
-          `${currentPage + 1} / ${totalPages} 페이지 · 카드 ${start + 1}~${start + slice.length} / ${allRolls.length}장`;
+          `${currentPage + 1} / ${totalPages} 페이지 · ${start + 1}~${start + slice.length} / ${allRolls.length}장`;
         document.getElementById("prevPageBtn").disabled = currentPage === 0;
         document.getElementById("nextPageBtn").disabled = currentPage >= totalPages - 1;
-        document.getElementById("nextActionBtn").textContent = currentPage >= totalPages - 1 ? "결과 보기" : "다음";
+        document.getElementById("nextActionBtn").textContent = currentPage >= totalPages - 1 ? "결과" : "다음";
 
-        const grid = document.getElementById("deckGrid");
         grid.innerHTML = slice.map((tier, idx) => {
           const info = TIER_TEXT[tier] || TIER_TEXT[0];
           return `
             <div class="flip-card" data-tier="${tier}" data-num="${start + idx + 1}">
-              <div class="flip-face flip-back">#${start + idx + 1}<br><span style="font-size:0.75rem;opacity:0.75;">클릭해서 넘기기</span></div>
+              <div class="flip-face flip-back">#${start + idx + 1}<br><span style="font-size:0.72rem;opacity:0.75;">탭해서 확인</span></div>
               <div class="flip-face flip-front ${info.cls}">
                 <div class="flip-tier">${info.title}</div>
                 <div class="flip-sub">${info.sub}</div>
@@ -1162,41 +1215,21 @@
       });
 
       document.getElementById("prevPageBtn").addEventListener("click", () => {
-        if (summaryMode) {
-          renderDeckPage();
-          return;
-        }
-        if (currentPage > 0) {
-          currentPage--;
-          playTone("page");
-          renderDeckPage();
-        }
+        if (summaryMode) { renderDeckPage(); return; }
+        if (currentPage > 0) { currentPage--; playTone("page"); renderDeckPage(); }
       });
 
       document.getElementById("nextPageBtn").addEventListener("click", () => {
         if (summaryMode) return;
         const totalPages = Math.ceil(allRolls.length / PAGE_SIZE);
-        if (currentPage + 1 < totalPages) {
-          currentPage++;
-          playTone("page");
-          renderDeckPage();
-        }
+        if (currentPage + 1 < totalPages) { currentPage++; playTone("page"); renderDeckPage(); }
       });
 
       document.getElementById("nextActionBtn").addEventListener("click", () => {
-        if (summaryMode) {
-          document.getElementById("stageModal").classList.add("hidden");
-          return;
-        }
+        if (summaryMode) { document.getElementById("stageModal").classList.add("hidden"); return; }
         const totalPages = Math.ceil(allRolls.length / PAGE_SIZE);
-        if (currentPage + 1 < totalPages) {
-          currentPage++;
-          playTone("page");
-          renderDeckPage();
-        } else {
-          playTone("flipHit");
-          showSummaryView();
-        }
+        if (currentPage + 1 < totalPages) { currentPage++; playTone("page"); renderDeckPage(); }
+        else { playTone("flipHit"); showSummaryView(); }
       });
 
       document.getElementById("skipStageBtn").addEventListener("click", () => {
@@ -1255,11 +1288,15 @@
       });
 
       document.getElementById("search").addEventListener("input", (e) => { searchQuery = e.target.value; renderCodes(); });
+      ["cTotal", "cPrice", "cFloor"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateCalc);
+      });
       ["pTotal", "pMode", "q1", "q2", "q3", "q4", "q0"].forEach((id) => {
         document.getElementById(id).addEventListener("input", updateProbCalc);
       });
 
       renderCodes();
+      updateCalc();
       updateProbCalc();
     });
   </script>
